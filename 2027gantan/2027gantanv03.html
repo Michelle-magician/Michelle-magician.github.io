@@ -550,15 +550,16 @@
           this.animation = [x, y, w, h, angle, z, { r, g, b, a }, { sr, sg, sb, sa }];
         }
         drawCameraScene(Deltatime) {
+          const scale = canvas.height / 1000
           ctx.save();
           ctx.translate(canvas.width / 2, canvas.height / 2);
           ctx.scale(camera.zoom**(this.z*3), camera.zoom**(this.z*3));
-          ctx.translate(-camera.x, -camera.y);
+          ctx.translate(-camera.x * scale, -camera.y * scale);
             if (this.type === "ccimg" && (!this.resource || !this.resource.complete)) {
               ctx.restore();
               return;
             }
-            ctx.translate(camera.x * (1 - this.z) + this.x, camera.y * (1 - this.z) + this.y);
+            ctx.translate(( camera.x * (1 - this.z) + this.x ) * scale, ( camera.y * (1 - this.z) + this.y ) * scale);
             if (this.angle !== 0) {
               ctx.rotate((this.angle * Math.PI) / 180);
             }
@@ -567,25 +568,25 @@
               case "ccimg":
                 ctx.drawImage(
                   changecolor(this.resource, { r: this.color.r, g: this.color.g, b: this.color.b, a:this.color.a }),
-                  -this.w / 2,
-                  -(((this.w * this.resource.height) / this.resource.width) * this.h) / 2,
-                  this.w,
-                  ((this.w * this.resource.height) / this.resource.width) * this.h,
+                  - (this.w * scale)  / 2,
+                  -(( ((this.w * scale)  * this.resource.height) / this.resource.width) * this.h) / 2,
+                  (this.w * scale) ,
+                  (( (this.w * scale)  * this.resource.height) / this.resource.width) * this.h,
                 );
                 break;
               case "img":
                 ctx.drawImage(
                   this.resource,
-                  -this.w / 2,
-                  -(((this.w * this.resource.height) / this.resource.width) * this.h) / 2,
-                  this.w,
-                  ((this.w * this.resource.height) / this.resource.width) * this.h,
+                  - (this.w * scale)  / 2,
+                  -((( (this.w * scale)  * this.resource.height) / this.resource.width) * this.h) / 2,
+                  (this.w * scale) ,
+                  (( (this.w * scale)  * this.resource.height) / this.resource.width) * this.h,
                 );
                 break;
               case "rr":
                 ctx.beginPath();
                 ctx.fillStyle = "white";
-                ctx.roundRect(-this.w / 2, -this.h / 2, this.w, this.h, 0.0);
+                ctx.roundRect(- (this.w * scale)  / 2, - (this.h * scale)  / 2, (this.w * scale), (this.h * scale), 0.0);
                 ctx.fill();
                 ctx.closePath();
                 break;
@@ -596,7 +597,7 @@
 
       const renderobjects = [
         mtfuji = new RenderObject("img", 0, 250, 5000, 1.0, 0, 0.01, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
-        //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
+        testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
         sheep = new RenderObject("ccimg", 0, 0, 250, 1.0, 0, 0.4, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
       ];
 
@@ -608,8 +609,9 @@
       <!-- ----------------------------------------------------------------------- -->
       let lastTime = 0;
       const gameLoop = (timeStamp) => {
-        camera.x = +canvas.width / 2 - mouseX;
-        camera.y = +canvas.height / 2 - mouseY;
+        const scale = canvas.height /1000; 
+        camera.x = (+canvas.width / 2 - mouseX)/scale;
+        camera.y = (+canvas.height / 2 - mouseY)/scale;
 
         setShadow("rgba(0, 0, 0, 0.3)", 0, 0, canvas.height / 500);
         //-- 時間制御 準備 --
