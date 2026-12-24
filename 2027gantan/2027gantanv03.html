@@ -141,7 +141,7 @@
       }
 
       const logoI = new Image();
-      logoI.src = "res/2027nenga_logo_.png";
+      logoI.src = "res/2027nenga_logo.png";
       var logoIsize = 1.0;
       var logoIsizeBstate = 1.0;
       logoI.onload = () => {
@@ -184,7 +184,7 @@
       sheepI.src = "res/2027nenga_sheep.png";
 
       const mtfujiI = new Image();
-      mtfujiI.src = "res/2027nenga_mtfuji.png";
+      mtfujiI.src = "res/2027nenga_mtfuji.svg";
 
       // -- particle --
       class touchParticle {
@@ -574,6 +574,13 @@
                 );
                 break;
               case "img":
+                ctx.drawImage(
+                  this.resource,
+                  -this.w / 2,
+                  -(((this.w * this.resource.height) / this.resource.width) * this.h) / 2,
+                  this.w,
+                  ((this.w * this.resource.height) / this.resource.width) * this.h,
+                );
                 break;
               case "rr":
                 ctx.beginPath();
@@ -588,8 +595,8 @@
       }
 
       const renderobjects = [
-        mtfuji = new RenderObject("ccimg", 0, 250, 5000, 1.0, 0, 0.01, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
-        //plane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
+        mtfuji = new RenderObject("img", 0, 250, 5000, 1.0, 0, 0.01, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
+        //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
         sheep = new RenderObject("ccimg", 0, 0, 250, 1.0, 0, 0.4, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
       ];
 
