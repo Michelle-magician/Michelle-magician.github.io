@@ -630,9 +630,9 @@
       }
 
       const renderobjects = [
-        mtfuji = new RenderObject("img", 0, 250, 5000, 1.0, 0, 0.01, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
+        mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
         //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
-        sheep = new RenderObject("ccimg", 0, 0, 250, 1.0, 0, 0.4, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
+        sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
       ];
 
       <!-- ------------------------------- easings ------------------------------- -->
@@ -682,6 +682,8 @@
           n.drawCameraScene(deltaTime);
         }
 
+        setShadow("rgba(0, 0, 0, 0.3)", 2.5, canvas.height/250, canvas.height / 250);
+
         if (logoIsizeBstate > 0) {
           if (
             ((logoI.width * canvas.height) / 2500) * 1.1 <
@@ -726,6 +728,8 @@
             );
           }
         }
+
+        setShadow("rgba(0, 0, 0, 0.3)", 0, 0, canvas.height / 500);
         
         <!-- ----------------------------- animations ------------------------------ -->
         for (var n of boxes) {
