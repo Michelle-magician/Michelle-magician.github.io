@@ -369,6 +369,24 @@
       }
       var clickParticles = [];
 
+      <!-- ------------------------ State Manage & Event ------------------------- -->
+      function ChangeState(nextstate){
+        if(gamestate === nextstate) return;
+        const prestate = gamestate;
+        gamestate = nextstate;
+        
+        switch (nextstate) {
+          case "title":
+            break;
+          case "start":
+            mtfuji.animate({z:0.9},1.0);
+            sheep.animate({x:-300,z:1.0,color:{a:0.0}},1.0);
+            break;
+          case "contact":
+            break;
+        }
+      }
+
       // -- UI --
       // Box
       class Box {
@@ -508,7 +526,7 @@
             downY > canvas.height * this.y - this.lsize / 26 &&
             downY < canvas.height * this.y + this.lsize / 26
           ) {
-            gamestate = this.cont;
+            ChangeState(this.cont);
           }
         }
       }
@@ -530,6 +548,7 @@
           h,
           angle,
           z,
+          alpha,
           resource,
           { r, g, b, a },
           { sr, sg, sb, sa },
@@ -541,6 +560,7 @@
           this.h = h;
           this.angle = angle;
           this.z = z;
+          this.alpha = alpha;
           this.resource = resource;
           this.color = { r, g, b, a };
           this.scolor = { sr, sg, sb, sa };
@@ -586,6 +606,7 @@
         drawCameraScene(Deltatime) {
           const scale = canvas.height / 1000;
           ctx.save();
+          ctx.globalAlpha = this.alpha;
           ctx.translate(canvas.width / 2, canvas.height / 2);
           ctx.scale(camera.zoom**(this.z*3), camera.zoom**(this.z*3));
           ctx.translate(-camera.x * scale, -camera.y * scale);
@@ -630,9 +651,9 @@
       }
 
       const renderobjects = [
-        mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
-        //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
-        sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
+        mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, 1.0, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
+        //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, 1.0, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
+        sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
       ];
 
       <!-- ------------------------------- easings ------------------------------- -->
@@ -648,8 +669,8 @@
           camera.x = (+canvas.width / 2 - mouseX)/scale/5;
           camera.y = (+canvas.height / 2 - mouseY)/scale/5;
         }else{
-          camera.x = 0;
-          camera.y = 0;
+          camera.x = sheep.x;
+          camera.y = sheep.y;
         }
 
         setShadow("rgba(0, 0, 0, 0.3)", 0, 0, canvas.height / 500);
