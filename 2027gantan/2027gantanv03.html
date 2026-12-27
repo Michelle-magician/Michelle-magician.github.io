@@ -85,10 +85,47 @@
         x: 0,
         y: 0,
         zoom: 1.0,
-      };
+        time: 1.0,
+        speed: 1.0,
+        startPros: {},
+        goalsPros: {},
+        animate(goals, duration = 1.0, easing = "linear") {
+          this.startPros = {};
+          this.goalsPros = goals;
+          this.speed = 1 / duration;
+          this.time = 0.0;
+          this.easing = easing;
+          for (const key in goals) {
+            if(typeof this[key] === "object" && this[key] !== null){
+              this.startPros[key] = {...this[key]};
+            } else {
+              this.startPros[key] = this[key];
+            }
+          }
+        },
+        update(DeltaTime){
+          if(this.time >= 1.0) return;
+          this.time = Math.min(1.0, this.time + DeltaTime * this.speed);
+          
+          const easeFunc = easings[this.easing] || easings.linear;
+          const t = easeFunc(this.time);
 
-      //gamestate
-      var gamestate = "title";
+          for(const key in this.goalsPros){
+            const goalValue = this.goalsPros[key];
+
+            if (typeof goalValue === "object" && goalValue !== null){
+              for (const subkey in goalValue) {
+                const start = this.startPros[key][subkey];
+                const end = goalValue[subkey];
+                this[key][subkey] = start + (end - start) * t;
+              }
+            } else{
+              const start = this.startPros[key];
+              this[key] = start + (goalValue - start) * t;
+            }
+          }
+        }
+      };
 
       // 影
       function setShadow(
@@ -369,7 +406,17 @@
       }
       var clickParticles = [];
 
+      <!-- ------------------------------ easiongs ------------------------------- -->
+      const easings = {
+        linear: (t) => t,            //一定
+        out3:   (t) => 1-(1-t) **3,  //イーズアウト3乗
+        in3:    (t) => t **3,        //イーズイン　3乗
+        inout3: (t) => (t<0.5 ? 4*t**3 : 1-(-2*t+2)**3/2), //イーズインアウト3乗
+
+      };
+
       <!-- ------------------------ State Manage & Event ------------------------- -->
+      var gamestate = "title";
       function ChangeState(nextstate){
         if(gamestate === nextstate) return;
         const prestate = gamestate;
@@ -379,8 +426,9 @@
           case "title":
             break;
           case "start":
-            mtfuji.animate({z:0.9},1.0);
-            sheep.animate({x:-300,z:1.0,color:{a:0.0}},1.0);
+            mtfuji.animate({z:0.9},1.0,"out3");
+            sheep.animate({x:-300,z:1.0,color:{a:0.0}},1.0,"out3");
+            camera.animate({zoom:1.5},1.0,"out3");
             break;
           case "contact":
             break;
@@ -569,11 +617,12 @@
           this.startPros = {}; // properties when start
           this.goalsPros = {};  // properties when goal
         }
-        animate(goals, duration = 1.0) {
+        animate(goals, duration = 1.0, easing = "linear") {
           this.startPros = {};
           this.goalsPros = goals;
           this.speed = 1 / duration;
           this.time = 0.0;
+          this.easing = easing;
           for (const key in goals) {
             if(typeof this[key] === "object" && this[key] !== null){
               this.startPros[key] = {...this[key]};
@@ -586,7 +635,8 @@
           if(this.time >= 1.0) return;
           this.time = Math.min(1.0, this.time + DeltaTime * this.speed);
           
-          const t = 1 - (1 - this.time) ** 3;
+          const easeFunc = easings[this.easing] || easings.linear;
+          const t = easeFunc(this.time);
 
           for(const key in this.goalsPros){
             const goalValue = this.goalsPros[key];
@@ -656,8 +706,6 @@
         sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
       ];
 
-      <!-- ------------------------------- easings ------------------------------- -->
-      const al_fl = (alpha) => 4 * (alpha - 0.5) ** 3 + 0.5;
 
       <!-- ----------------------------------------------------------------------- -->
       <!--                                gameloop                                 -->
@@ -702,6 +750,7 @@
           n.update(deltaTime);
           n.drawCameraScene(deltaTime);
         }
+        camera.update(deltaTime);
 
         setShadow("rgba(0, 0, 0, 0.3)", 2.5, canvas.height/250, canvas.height / 250);
 
