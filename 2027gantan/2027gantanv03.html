@@ -79,7 +79,24 @@
       <!-- ----------------------------------------------------------------------- -->
       <!--                                 Classes                                 -->
       <!-- ----------------------------------------------------------------------- -->
+      let click = 0;
       let power = 0;
+      let chargetimer = 0;
+      let limittimer = 0;
+
+      let speed = 10;
+      let smash = 10;
+
+      let osechi = 0;
+      let moti = 0;
+      let experience = 0;
+
+      let flag ={
+        fs01 : false,
+        fs02 : false,
+      };
+      let message = "";
+
       let mouseX = 0;
       let mouseY = 0;
       let camera = {
@@ -127,6 +144,8 @@
           }
         }
       };
+
+      function nothing(){}
 
       // 影
       function setShadow(
@@ -441,13 +460,42 @@
       }
 
       <!-- --------------------------------- UI ---------------------------------- -->
+      // text
+      function drawtext(text,x,y,maxWidth,lineHeight,color='rgba(255,255,255,1.0)',size){
+        let line = "";
+        let currenty = canvas.height*y;
+        const fontSize = Math.min(canvas.width, canvas.height)**0.9 * 0.12 * size;
+        ctx.font = `${fontSize}px "Kaisei Decol"`;
+        ctx.fillStyle = color; // 黒色（ボックスの透明度と連動）
+        ctx.textAlign = "left";    // 左右中央揃え
+        ctx.textBaseline = "middle"; // 上下中央揃え
+        for (const char of text){
+          const totrytext = line + char;
+          const totryWidth = ctx.measureText(totrytext).width;
+
+          if(char ==="/" && line !== ""){
+            ctx.fillText(line,canvas.width*x,currenty);
+            line="";
+            currenty += lineHeight * fontSize;
+          }else if((totryWidth > canvas.width*maxWidth) && line !== ""){
+            ctx.fillText(line,canvas.width*x,currenty);
+            line=char;
+            currenty += lineHeight * fontSize;
+          }else{
+            line = totrytext;
+          }
+        }
+        ctx.fillText(line,canvas.width*x,currenty);
+      }
+
       // Box
       class Box {
-        constructor(type = "normal", show, title = "title", content) {
+        constructor(type = "normal", show, title = "title", content,id="") {
           ((this.type = type), (this.title = title));
           this.content = content;
           this.alpha = 0.0;
           this.show = show;
+          this.id = id;
           this.x = 0.0;
           this.y = 0.0;
           this.w = canvas.width;
@@ -478,28 +526,44 @@
               this.w = (canvas.width - canvas.height * 0.1) * this.alpha;
               this.h = canvas.height * 0.9 * this.alpha;
               break;
+            case "under":
+              this.x =
+                (canvas.width - Math.min((canvas.width * 0.8)*this.alpha,(canvas.width - canvas.height * 0.1) * this.alpha))/2;
+              this.y =
+                canvas.height*0.9 - (canvas.height * 0.3 * this.alpha);
+              this.w = Math.min((canvas.width * 0.8)*this.alpha,(canvas.width - canvas.height * 0.1) * this.alpha);
+              this.h = canvas.height * 0.3 * this.alpha;
+              break;
           }
           this.r = canvas.height * 0.02 - this.x;
           if (this.r < canvas.height * 0.02) {
             this.r = canvas.height * 0.02;
           }
           ctx.fillStyle = "rgba(200,200,200," + this.alpha / 1.5 + ")";
-          ctx.beginPath;
+          ctx.beginPath();
           ctx.roundRect(this.x, this.y, this.w, this.h, this.r);
           ctx.fill();
-          ctx.closePath;
+          ctx.closePath();
           this.content(this.alpha);
-          const fontSize = Math.min(canvas.width, canvas.height) * 0.035 * this.alpha;
-          ctx.font = `${fontSize}px "Kaisei Decol"`;
-          ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`; // 黒色（ボックスの透明度と連動）
-          ctx.textAlign = "center";    // 左右中央揃え
-          ctx.textBaseline = "middle"; // 上下中央揃え
-          ctx.fillText("Javascript学習の成果物です。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha));//
-          ctx.fillText("学習にAIを使用しました。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha));
-          ctx.fillText("制作物に対してはAIを使用していません。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha)*2);
+          if(this.id === "contact"){
+            const fontSize = Math.min(canvas.width, canvas.height) * 0.035 * this.alpha;
+            ctx.font = `${fontSize}px "Kaisei Decol"`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`; // 黒色（ボックスの透明度と連動）
+            ctx.textAlign = "center";    // 左右中央揃え
+            ctx.textBaseline = "middle"; // 上下中央揃え
+            ctx.fillText("Javascript学習の成果物です。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha));//
+            ctx.fillText("学習にAIを使用しました。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha));
+            ctx.fillText("制作物に対してはAIを使用していません。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha)*2);
+          }else if(this.type === "under"){
+            drawtext("丁未(ひのとひつじ)",0.17,0.65,0.8,1.3,'rgba(200,255,255,1.0)',1.1*this.alpha)
+            drawtext(message,0.15,0.73,0.8,1.3,'rgba(255,255,255,1.0)',1.0*this.alpha);
+          }
         }
       }
-      var boxes = [new Box("normal", "contact", "contact", JMldraw)];
+      var boxes = [
+        new Box("normal", "contact", "contact", JMldraw,"contact"),
+        new Box("under","start","start",nothing,"")
+      ];
 
       // Button
       class Button {
@@ -562,11 +626,8 @@
           );
           ctx.stroke();
           ctx.closePath();
-          // フォントの設定
           ctx.font = `${(this.lsize * this.Bsize) / 13}px "audiowide"`;
-          // 水平方向の中央揃え
           ctx.textAlign = "center";
-          // 垂直方向の中央揃え
           ctx.textBaseline = "middle";
           ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
           ctx.fillText(
@@ -729,6 +790,9 @@
         if(gamestate === "title"){
           camera.x = (+canvas.width / 2 - mouseX)/scale/5;
           camera.y = (+canvas.height / 2 - mouseY)/scale/5;
+        }else if (gamestate === "start"){
+          camera.x = sheep.x;
+          camera.y = sheep.y+canvas.height/10;
         }else{
           camera.x = sheep.x;
           camera.y = sheep.y;
@@ -797,17 +861,21 @@
               logoI,
               (canvas.width -
                 (canvas.width * 0.8 + canvas.height / 900) *
-                  (1 + Math.sqrt(logoIsize) / 5)) /
+                  (1 + Math.sqrt(logoIsize) / 5) *
+                  Math.sqrt(logoIsizeBstate)) /
                 2,
               (canvas.height -
                 ((logoI.height * canvas.height) / 2500) *
-                  (1 + logoIsize ** 2 / 5)) /
+                  (1 + logoIsize ** 2 / 5) *
+                  Math.sqrt(logoIsizeBstate)) /
                 2 -
                 canvas.height / 4,
               (canvas.width * 0.8 + canvas.height / 900) *
-                (1 + Math.sqrt(logoIsize) / 5),
+                (1 + Math.sqrt(logoIsize) / 5) *
+                Math.sqrt(logoIsizeBstate),
               ((logoI.height * canvas.height) / 2500) *
-                (1 + Math.sqrt(logoIsize) / 5),
+                (1 + Math.sqrt(logoIsize) / 5) *
+                Math.sqrt(logoIsizeBstate),
             );
           }
         }
@@ -839,17 +907,11 @@
         clickParticles = clickParticles.filter((p) => p.life > 0);
         //hover
         if (gamestate === "title") {
-          if (logoIsizeBstate < 1) {
-            logoIsizeBstate += (150 * deltaTime) / 60;
-          }
-          logoIsize -= (150 * deltaTime) / 60;
-          if (logoIsize < 0) {
-            logoIsize = 0;
-          }
+          logoIsizeBstate = Math.min(1, logoIsizeBstate + 2.5 * deltaTime);
+          logoIsize = Math.max(0, logoIsize - 2.5 * deltaTime);
         } else {
-          if (logoIsizeBstate > 0) {
-            logoIsizeBstate -= (150 * deltaTime) / 60;
-          }
+          logoIsizeBstate = Math.max(0, logoIsizeBstate - 2.5 * deltaTime);
+          logoIsize = 0;
         }
 
         /*if (gamestate == "start") {
@@ -902,7 +964,8 @@
           mouseY <
             (canvas.height - (logoI.height * canvas.height) / 2500) / 2 -
               canvas.height / 4 +
-              (logoI.height * canvas.height) / 2500
+              (logoI.height * canvas.height) / 2500 &&
+          gamestate === "title"        
         ) {
           logoIsize += 0.5;
           if (logoIsize > 1.2) {

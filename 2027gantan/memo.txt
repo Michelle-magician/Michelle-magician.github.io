@@ -27,3 +27,5 @@ function createColorChangedSource(img, targetColor = { r: 255, g: 0, b: 0 }, tol
     // 色変更済みのCanvas（Imageソースとしてそのまま使える）を返す
     return tempCanvas;
 }
+
+あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。
