@@ -7,6 +7,11 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>2027 未は日の出を見られるか！？</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Kaisei+Decol&display=swap" rel="stylesheet">
+    
     <style>
       /* 画面の不要な余白を消し、スクロールバーが出ないようにする */
       html,
@@ -63,14 +68,9 @@
 
       <!-- -------------------------------- load --------------------------------- -->
       async function loading() {
-        const font = new FontFace(
-          "audiowide",
-          "url(https://fonts.gstatic.com/s/audiowide/v22/l7gdbjpo0cum0ckerWCdlg_O.woff2)",
-        );
         try {
-          const loadedFont = await font.load();
-          document.fonts.add(loadedFont);
-          console.log("Font loaded successfully.");
+          await document.fonts.ready;
+          console.log("All fonts loaded successfully.");
         } catch (err) {
           console.error("Font load failed:", err);
         }
@@ -79,6 +79,7 @@
       <!-- ----------------------------------------------------------------------- -->
       <!--                                 Classes                                 -->
       <!-- ----------------------------------------------------------------------- -->
+      let power = 0;
       let mouseX = 0;
       let mouseY = 0;
       let camera = {
@@ -134,10 +135,10 @@
         offsetX = 5,
         offsetY = 5,
       ) {
-        ctx.shadowColor = color; // 影の色 (rgbaがおすすめ)
-        ctx.shadowBlur = blur; // 影のぼかし（数値が大きいほど広がる）
-        ctx.shadowOffsetX = offsetX; // 横方向のズレ（右にプラス）
-        ctx.shadowOffsetY = offsetY; // 縦方向のズレ（下にプラス）
+        ctx.shadowColor = color; // 影の色("rgba()")
+        ctx.shadowBlur = blur; // 影のぼかし
+        ctx.shadowOffsetX = offsetX; // 横方向のズレ
+        ctx.shadowOffsetY = offsetY; // 縦方向のズレ
       }
 
       // 影リセット
@@ -206,14 +207,15 @@
       };
       const JMldraw = (alpha) => {
         if (gamestate === "contact") {
+          setShadow("rgba(255,255,255,1)",10,0,0);
           ctx.drawImage(
             JMlI,
             (canvas.width - ((JMlI.width * canvas.height) / 5000) * alpha) / 2,
-            (canvas.height - ((JMlI.height * canvas.height) / 5000) * alpha) /
-              2,
+            (canvas.height - ((JMlI.height * canvas.height) / 5000) * alpha) / 2 - canvas.height /10*alpha,
             ((JMlI.width * canvas.height) / 5000) * alpha,
             ((JMlI.height * canvas.height) / 5000) * alpha,
           );
+          resetShadow();
         }
       };
 
@@ -425,17 +427,20 @@
         switch (nextstate) {
           case "title":
             break;
+          case "contact":
+            break;
           case "start":
             mtfuji.animate({z:0.9},1.0,"out3");
             sheep.animate({x:-300,z:1.0,color:{a:0.0}},1.0,"out3");
-            camera.animate({zoom:1.5},1.0,"out3");
+            camera.animate({zoom:1.2},1.0,"out3");
             break;
-          case "contact":
+          case "charge":
             break;
+          
         }
       }
 
-      // -- UI --
+      <!-- --------------------------------- UI ---------------------------------- -->
       // Box
       class Box {
         constructor(type = "normal", show, title = "title", content) {
@@ -478,12 +483,20 @@
           if (this.r < canvas.height * 0.02) {
             this.r = canvas.height * 0.02;
           }
-          ctx.fillStyle = "rgba(255,255,255," + this.alpha / 2 + ")";
+          ctx.fillStyle = "rgba(200,200,200," + this.alpha / 1.5 + ")";
           ctx.beginPath;
           ctx.roundRect(this.x, this.y, this.w, this.h, this.r);
           ctx.fill();
           ctx.closePath;
           this.content(this.alpha);
+          const fontSize = Math.min(canvas.width, canvas.height) * 0.035 * this.alpha;
+          ctx.font = `${fontSize}px "Kaisei Decol"`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`; // 黒色（ボックスの透明度と連動）
+          ctx.textAlign = "center";    // 左右中央揃え
+          ctx.textBaseline = "middle"; // 上下中央揃え
+          ctx.fillText("Javascript学習の成果物です。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha));//
+          ctx.fillText("学習にAIを使用しました。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha));
+          ctx.fillText("制作物に対してはAIを使用していません。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha)*2);
         }
       }
       var boxes = [new Box("normal", "contact", "contact", JMldraw)];
