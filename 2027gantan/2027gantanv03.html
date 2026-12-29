@@ -81,6 +81,7 @@
       <!-- ----------------------------------------------------------------------- -->
       let click = 0;
       let power = 0;
+      let climbper = 0.0;
       let chargetimer = 0;
       let limittimer = 0;
 
@@ -103,9 +104,9 @@
       function flagChange(){
         if(flag.first === 1){
           flag.first = 2;
-          return "charge";
+          return "countdown";
         }else{
-          return
+          return;
         }
       }
       function setChat(messages){
@@ -459,8 +460,9 @@
       let mArrowtimer = 0;
       function messageArrow(deltaTime,alpha){
         //change this.state
-        mArrowtimer += deltaTime*5;
+        mArrowtimer += deltaTime*4;
         //particle
+        setShadow("rgba(0, 0, 0, 0.3)", 5, Math.abs(canvas.height/150*Math.cos(mArrowtimer)), Math.abs(canvas.height/250*Math.cos(mArrowtimer)) );
         ctx.beginPath();
         ctx.moveTo(canvas.width/2+( Math.min(canvas.height,canvas.width) *Math.cos(mArrowtimer))/20 * alpha,canvas.height*0.86);
         ctx.lineTo(canvas.width/2,canvas.height* ( 0.86 +( 0.02*alpha ) ) );
@@ -495,10 +497,15 @@
             break;
           case "start":
             mtfuji.animate({z:0.9},1.0,"out3");
-            sheep.animate({x:-300,z:1.0,color:{a:0.0}},1.0,"out3");
+            plate.animate({z:0.9},1.0,"out3");
+            sheep.animate({x:-1400,y:500,z:1.0,color:{a:0.0}},1.0,"out3");
             camera.animate({zoom:1.2},1.0,"out3");
             flag.first = 1
-            setChat([["丁未(ひのとひつじ)","あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。"]])
+            setChat([["丁未(ひのとひつじ)","あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。"],
+                     ["","日の出が出る前に羊が富士山を登りきれたら良い年越し!!"],
+                     ["","タップしてひつじのエネルギーを貯める。"]])
+            break;
+          case "countdown":
             break;
           case "charge":
             break;
@@ -603,8 +610,8 @@
             ctx.fillText("制作物に対してはAIを使用していません。", canvas.width / 2, canvas.height / 2+(canvas.height /10 * this.alpha)+(canvas.height /25 * this.alpha)*2);
           }else if(this.type === "under"){
             messageArrow(deltaTime,this.alpha);
-            drawtext(messenger,0.17,0.65,0.8,1.3,'rgba(200,255,255,1.0)',1.1*this.alpha)
-            drawtext(message,0.15,0.73,0.8,1.3,'rgba(255,255,255,1.0)',1.0*this.alpha);
+            drawtext(messenger,0.17,0.65,0.7,1.3,'rgba(200,255,255,1.0)',1.1*this.alpha)
+            drawtext(message,0.15,0.73,0.7,1.3,'rgba(255,255,255,1.0)',1.0*this.alpha);
           }
         }
       }
@@ -812,7 +819,7 @@
                 break;
               case "rr":
                 ctx.beginPath();
-                ctx.fillStyle = "white";
+                ctx.fillStyle = `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.color.a / 255})`;
                 ctx.roundRect(- (this.w * scale)  / 2, - (this.h * scale)  / 2, (this.w * scale), (this.h * scale), 0.0);
                 ctx.fill();
                 ctx.closePath();
@@ -826,6 +833,7 @@
         mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, 1.0, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
         //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, 1.0, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
         sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
+        plate = new RenderObject("rr",0,800,50000,500,0.,0.05,1.0,"",{r:22,g:154,b:42,a:255,},{})
       ];
 
 
