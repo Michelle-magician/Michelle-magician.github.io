@@ -28,4 +28,3 @@ function createColorChangedSource(img, targetColor = { r: 255, g: 0, b: 0 }, tol
     return tempCanvas;
 }
 
-あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。
