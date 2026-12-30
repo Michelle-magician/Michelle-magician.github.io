@@ -82,6 +82,7 @@
       let click = 0;
       let power = 0;
       let climbper = 0.0;
+      let countdown = 3;
       let chargetimer = 0;
       let limittimer = 0;
 
@@ -91,6 +92,8 @@
       let osechi = 0;
       let moti = 0;
       let experience = 0;
+
+      zoomout=false;
 
       <!-- ----------------------------- message sys ----------------------------- -->
       let flag ={ // 0-still 1-inproggress 2-finished
@@ -120,6 +123,19 @@
         if (messagenumber < messagestock.length){
           messenger = messagestock[messagenumber][0];
           message = messagestock[messagenumber][1];
+          switch (messagestock[messagenumber][2]){
+            case"":
+              zoomout = false;
+              break;
+            case "zoomout":
+              zoomout = true;
+              camera.animate({x:0,y:0,zoom:1.0},1.0,"out3");
+              break;
+            case "rezoomout":
+              camera.animate({x:sheep.x,y:sheep.y,zoom:1.2},1.0,"out3");
+              zoomout = false;
+              break;
+          }
         }else{
           message = "";
           ChangeState(flagChange());
@@ -496,18 +512,26 @@
           case "contact":
             break;
           case "start":
+            if(flag.first === 2){
+              ChangeState("countdown");
+            }else{
+              ChangeState("firstchat");
+            }
+            break;
+          case "firstchat":
             mtfuji.animate({z:0.9},1.0,"out3");
             plate.animate({z:0.9},1.0,"out3");
             sheep.animate({x:-1400,y:500,z:1.0,color:{a:0.0}},1.0,"out3");
             camera.animate({zoom:1.2},1.0,"out3");
             flag.first = 1
-            setChat([["丁未(ひのとひつじ)","あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。"],
-                     ["","日の出が出る前に羊が富士山を登りきれたら良い年越し!!"],
-                     ["","タップしてひつじのエネルギーを貯める。"]])
+            setChat([["丁未(ひのとひつじ)","あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。",""],
+                     ["","日の出が出る前に羊が富士山を登りきれたら良い年越し!!","zoomout"],
+                     ["","タップしてひつじのエネルギーを貯める。","rezoomout"]])
             break;
           case "countdown":
             break;
           case "charge":
+            countdown = 3;
             break;
           
         }
@@ -617,7 +641,7 @@
       }
       var boxes = [
         new Box("normal", "contact", "contact", JMldraw,"contact"),
-        new Box("under","start","start",nothing,"")
+        new Box("under","firstchat","firstchat",nothing,"")
       ];
 
       // Button
@@ -846,6 +870,8 @@
         if(gamestate === "title"){
           camera.x = (+canvas.width / 2 - mouseX)/scale/5;
           camera.y = (+canvas.height / 2 - mouseY)/scale/5;
+        }else if (zoomout){
+          
         }else if (gamestate === "start"){
           camera.x = sheep.x;
           camera.y = sheep.y+canvas.height/10;
@@ -860,6 +886,17 @@
         let deltaTime = (timeStamp - lastTime) / 1000; // ms単位に変換
         if (isNaN(deltaTime) || deltaTime < 0) deltaTime = 0;
         lastTime = timeStamp;
+
+        if(gamestate === "countdown"){
+          countdown -= deltaTime;
+          console.log(countdown);
+          if(countdown < 0){
+            ChangeState("charge");
+            countdown = 3;
+          }
+        }else if(gamestate === "title"){
+          countdown = 3;
+        }
 
         //-- 背景 --
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -984,6 +1021,21 @@
           }
         }*/
 
+        // -- countdown display --
+        if(gamestate === "countdown"){
+          ctx.fillStyle = 'rgb(0,0,0,0.3)'
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          const fontSize = Math.min(canvas.width, canvas.height)*1 * 0.3 * (1-(countdown-Math.floor(countdown)));
+          ctx.font = `${fontSize}px "Kaisei Decol"`;
+          ctx.fillStyle = "white"; // 黒色（ボックスの透明度と連動）
+          ctx.textAlign = "center";    // 左右中央揃え
+          ctx.textBaseline = "under"; // 上下中央揃え
+          ctx.fillText(Math.ceil(countdown),canvas.width/2,canvas.height/1.5-canvas.height*0.2*(1-(countdown-Math.floor(countdown))));
+        }
+
+        <!-- ------------------------------- console ------------------------------- -->
+        //console.log("");
+
         requestAnimationFrame(gameLoop);
       };
 
@@ -1059,7 +1111,8 @@
         const rect = canvas.getBoundingClientRect();
         mouseX = event.clientX - rect.left;
         mouseY = event.clientY - rect.top;
-        if(gamestate === "start"){
+        if(gamestate === "firstchat"){
+          if(flag.first === 3) retun;
           nextChat();
         }
         for (var n of buttons) {
@@ -1079,7 +1132,11 @@
         loading();
         resizeCanvas();
       });
-
+      document.addEventListener("keydown",(event)=>{
+        if(event.key === "Enter"){
+          ChangeState("title");
+        }
+      });
       gameLoop();
     </script>
   </body>
