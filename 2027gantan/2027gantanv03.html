@@ -520,6 +520,7 @@
             break;
           case "firstchat":
             mtfuji.animate({z:0.9},1.0,"out3");
+            sun.animate({z:0.9},1.0,"out3");
             plate.animate({z:0.9},1.0,"out3");
             sheep.animate({x:-1400,y:500,z:1.0,color:{}},1.0,"out3");
             camera.animate({zoom:1.2},1.0,"out3");
@@ -848,16 +849,24 @@
                 ctx.fill();
                 ctx.closePath();
                 break;
+              case "cir":
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.color.a / 255})`;
+                ctx.arc(0, 0, (this.w*scale)/2, 0, Math.PI*2);
+                ctx.fill();
+                ctx.closePath;
+                break;
             }
           ctx.restore();
         }
       }
 
       const renderobjects = [
+        sun = new RenderObject("cir",0,-150,70,1.0,0,0.02,1.0,"",{r:255,g:110,b:70,a:255},{}),
         mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, 1.0, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
         //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, 1.0, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
         sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 190, g: 230, b: 200, a:255 },{sr:0,sg:0,sb:0}),
-        plate = new RenderObject("rr",0,800,50000,500,0.,0.05,1.0,"",{r:22,g:154,b:42,a:255,},{})
+        plate = new RenderObject("rr",0,800,50000,500,0.,0.05,1.0,"",{r:22,g:154,b:42,a:255,},{}),
       ];
 
 
@@ -1029,8 +1038,8 @@
           ctx.font = `${fontSize}px "Kaisei Decol"`;
           ctx.fillStyle = "white"; // 黒色（ボックスの透明度と連動）
           ctx.textAlign = "center";    // 左右中央揃え
-          ctx.textBaseline = "under"; // 上下中央揃え
-          ctx.fillText(Math.ceil(countdown),canvas.width/2,canvas.height/1.5-canvas.height*0.2*(1-(countdown-Math.floor(countdown))));
+          ctx.textBaseline = "bottom"; // 上下中央揃え
+          ctx.fillText(Math.ceil(countdown),canvas.width/2,canvas.height/1.2-canvas.height*0.2*(1-(countdown-Math.floor(countdown))));
         }
 
         <!-- ------------------------------- console ------------------------------- -->
