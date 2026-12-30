@@ -521,7 +521,7 @@
           case "firstchat":
             mtfuji.animate({z:0.9},1.0,"out3");
             plate.animate({z:0.9},1.0,"out3");
-            sheep.animate({x:-1400,y:500,z:1.0,color:{a:0.0}},1.0,"out3");
+            sheep.animate({x:-1400,y:500,z:1.0,color:{}},1.0,"out3");
             camera.animate({zoom:1.2},1.0,"out3");
             flag.first = 1
             setChat([["丁未(ひのとひつじ)","あぁ。来年は、自分が干支の年なのか。/せっかくだから力をつけておこう。",""],
@@ -856,7 +856,7 @@
       const renderobjects = [
         mtfuji = new RenderObject("img", 50, 0, 5000, 1.0, 0, 0.05, 1.0, mtfujiI, { r: 255, g: 255, b: 255, a:255 },{sr:0,sg:0,sb:0}),
         //testplane1 = new RenderObject("rr", 0, 150, 1000, 230, 0.0, 0.2, 1.0, "", { r: 20, g: 23, b: 23, a:255 }, {sr:0,sg:0,sb:0}),
-        sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 50, g: 255, b: 250, a:255 },{sr:0,sg:0,sb:0}),
+        sheep = new RenderObject("ccimg", -130, -15, 200, 1.0, -15, 0.2, 1.0, sheepI, { r: 190, g: 230, b: 200, a:255 },{sr:0,sg:0,sb:0}),
         plate = new RenderObject("rr",0,800,50000,500,0.,0.05,1.0,"",{r:22,g:154,b:42,a:255,},{})
       ];
 
