@@ -80,18 +80,19 @@
       <!--                                 Classes                                 -->
       <!-- ----------------------------------------------------------------------- -->
       let click = 0;
-      let power = 0;
       let climbper = 0.0;
       let countdown = 3;
       let chargetimer = 0;
       let limittimer = 0;
 
-      let speed = 10;
-      let smash = 10;
+      let power = 10;     // 10 →ためるの係数
+      let speed = 10;     // 10 →登る速度の係数
+      let smash = 10;     // 50 →クリティカル割合の係数
 
-      let osechi = 0;
-      let moti = 0;
-      let experience = 0;
+      let money = 0;      // 1  →下のやつら
+      let experience = 0; // 1  →power
+      let osechi = 0;     // 1  →speed
+      let moti = 0;       // 2  →smash
 
       zoomout=false;
 
@@ -533,6 +534,9 @@
             break;
           case "charge":
             countdown = 3;
+            power = 0;
+            climbper = 0.0;
+            chargetimer = 5.0;
             break;
           
         }
@@ -875,6 +879,11 @@
       <!-- ----------------------------------------------------------------------- -->
       let lastTime = 0;
       const gameLoop = (timeStamp) => {
+
+        power = 10 + experience;
+        speed = 10 + osechi;
+        smash = 10 + moti;
+
         const scale = canvas.height /1000;
         if(gamestate === "title"){
           camera.x = (+canvas.width / 2 - mouseX)/scale/5;
@@ -1035,11 +1044,20 @@
           ctx.fillStyle = 'rgb(0,0,0,0.3)'
           ctx.fillRect(0,0,canvas.width,canvas.height);
           const fontSize = Math.min(canvas.width, canvas.height)*1 * 0.3 * (1-(countdown-Math.floor(countdown)));
-          ctx.font = `${fontSize}px "Kaisei Decol"`;
-          ctx.fillStyle = "white"; // 黒色（ボックスの透明度と連動）
-          ctx.textAlign = "center";    // 左右中央揃え
-          ctx.textBaseline = "bottom"; // 上下中央揃え
+          ctx.font = `${fontSize}px "Audiowide"`;
+          ctx.fillStyle = "white"; 
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
           ctx.fillText(Math.ceil(countdown),canvas.width/2,canvas.height/1.2-canvas.height*0.2*(1-(countdown-Math.floor(countdown))));
+        }
+        if(gamestate === "charge"){
+          const fontSize = Math.min(canvas.width, canvas.height)*1 * 0.2;
+          ctx.font = `${fontSize}px "Audiowide"`;
+          const chargecolor = Math.max(0, 255 - click/5);
+          ctx.fillStyle = `rgba(255,${chargecolor},${chargecolor},1.0)`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(Math.floor(click)+"%",canvas.width/2,canvas.height/1.5);
         }
 
         <!-- ------------------------------- console ------------------------------- -->
@@ -1070,6 +1088,7 @@
         const rect = canvas.getBoundingClientRect();
         mouseX = event.clientX - rect.left;
         mouseY = event.clientY - rect.top;
+        //click logosize
         if (
           mouseX > (canvas.width - (logoI.width * canvas.height) / 2500) / 2 &&
           mouseX <
@@ -1088,6 +1107,16 @@
           if (logoIsize > 1.2) {
             logoIsize = 1.2;
           }
+        }
+        if(gamestate === "charge"){
+          click += power/10 + Math.sqrt(click/20);
+          if (click/10 - Math.ceil(click/10) < 0.1){
+            if( Math.random() <  smash/55){
+              click += click/10+10;
+              console.log("hit");
+            }
+          }
+          sheep.animate({angle:(Math.random()-0.5)*30},0.2,"inout3")
         }
         const pos = getCanvasCoord(event);
         outtouch = false;
