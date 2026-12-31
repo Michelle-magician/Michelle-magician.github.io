@@ -538,7 +538,9 @@
             climbper = 0.0;
             chargetimer = 5.0;
             break;
-          
+          case "climb":
+            sheep.animate({angle:0},0.1,"out3");
+            break;
         }
       }
 
@@ -916,6 +918,17 @@
           countdown = 3;
         }
 
+        if(gamestate === "charge"){
+          chargetimer -= deltaTime;
+          console.log(chargetimer);
+          if(chargetimer < 0){
+            ChangeState("climb");
+            chargetimer = 5;
+          }
+        }else if(gamestate === "title"){
+          chargetimer = 5;
+        }
+
         //-- 背景 --
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const gradient = ctx.createLinearGradient(
@@ -1050,11 +1063,26 @@
           ctx.textBaseline = "bottom";
           ctx.fillText(Math.ceil(countdown),canvas.width/2,canvas.height/1.2-canvas.height*0.2*(1-(countdown-Math.floor(countdown))));
         }
-        if(gamestate === "charge"){
+        if(gamestate === "charge" || gamestate === "climb"){
+          //timer
+          if(gamestate === "charge"){
+            const fontSizesub = Math.min(canvas.width, canvas.height)*1 * 0.15;
+            ctx.font = `${fontSizesub}px "Audiowide"`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(Math.ceil(chargetimer*10)/10,canvas.width/2,canvas.height/10);
+          }
+          //click%
           const fontSize = Math.min(canvas.width, canvas.height)*1 * 0.2;
           ctx.font = `${fontSize}px "Audiowide"`;
-          const chargecolor = Math.max(0, 255 - click/5);
-          ctx.fillStyle = `rgba(255,${chargecolor},${chargecolor},1.0)`;
+          if(click < 1000){
+            const chargecolor = Math.max(10, 255 - click/5);
+            ctx.fillStyle = `rgba(255,${chargecolor},${chargecolor},1.0)`;
+          }else{
+            chargecolor = Math.max(10,255- (click/5-250) )
+            const chargecolors = Math.min(255, (click/5-250)+10 )
+            ctx.fillStyle = `rgba(${chargecolor},10,${chargecolors},1.0)`;
+          }
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
           ctx.fillText(Math.floor(click)+"%",canvas.width/2,canvas.height/1.5);
@@ -1116,7 +1144,8 @@
               console.log("hit");
             }
           }
-          sheep.animate({angle:(Math.random()-0.5)*30},0.2,"inout3")
+          sheep.animate({angle:(Math.random()-0.5)*30},0.2,"inout3");
+          camera.animate({zoom:Math.sqrt(Math.sqrt(1+Math.ceil(click/10)/100))},0.1,"out3");
         }
         const pos = getCanvasCoord(event);
         outtouch = false;
